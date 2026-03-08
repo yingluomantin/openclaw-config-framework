@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "lastTouchedVersion": "2026.3.7",
+    "lastTouchedAt": "2026-03-08T09:03:39.890Z"
+  },
+  "browser": {
+    "executablePath": "/usr/local/bin/chrome",
+    "headless": true,
+    "noSandbox": true
+  },
+  "auth": {
+    "profiles": {
+      "moonshot:default": {
+        "provider": "moonshot",
+        "mode": "api_key"
+      },
+      "volcengine:default": {
+        "provider": "volcengine",
+        "mode": "api_key"
+      }
+    }
+  },
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "moonshot": {
+        "baseUrl": "https://api.moonshot.cn/v1",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "kimi-k2.5",
+            "name": "Kimi K2.5",
+            "reasoning": false,
+            "input": ["text", "image"],
+            "contextWindow": 256000,
+            "maxTokens": 8192
+          }
+        ]
+      },
+      "volcengine": {
+        "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",
+        "auth": "api-key",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "doubao-pro-32k",
+            "name": "Doubao Pro 32K",
+            "reasoning": false,
+            "input": ["text"],
+            "contextWindow": 32000,
+            "maxTokens": 4096
+          }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "moonshot/kimi-k2.5"
+      },
+      "models": {
+        "moonshot/kimi-k2.5": {
+          "alias": "Kimi"
+        },
+        "volcengine/doubao-pro-32k": {
+          "alias": "Doubao"
+        }
+      },
+      "contextPruning": {
+        "mode": "cache-ttl",
+        "ttl": "30m",
+        "softTrimRatio": 0.5,
+        "hardClearRatio": 0.3,
+        "softTrim": {
+          "maxChars": 2000,
+          "headChars": 800,
+          "tailChars": 800
+        },
+        "hardClear": {
+          "enabled": true,
+          "placeholder": "[历史消息已归档，关键信息已保存到 memory/]"
+        }
+      },
+      "compaction": {
+        "mode": "safeguard",
+        "reserveTokensFloor": 6000,
+        "memoryFlush": {
+          "enabled": true,
+          "softThresholdTokens": 5000,
+          "prompt": "检查当前会话，将关键决策、用户偏好、待办事项等持久化到 memory/YYYY-MM-DD.md"
+        }
+      },
+      "heartbeat": {
+        "directPolicy": "allow",
+        "lightContext": true
+      }
+    }
+  },
+  "tools": {
+    "exec": {}
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "restart": true,
+    "ownerDisplay": "raw"
+  },
+  "channels": {
+    "feishu": {
+      "enabled": true,
+      "appId": "YOUR_FEISHU_APP_ID",
+      "appSecret": "YOUR_FEISHU_APP_SECRET",
+      "baseUrl": "https://open.feishu.cn",
+      "mode": "websocket",
+      "groupPolicy": "open"
+    }
+  },
+  "gateway": {
+    "mode": "local",
+    "auth": {
+      "mode": "token",
+      "token": "YOUR_GATEWAY_TOKEN"
+    }
+  },
+  "plugins": {
+    "allow": ["feishu"],
+    "entries": {
+      "feishu": {
+        "enabled": true
+      }
+    }
+  }
+}
